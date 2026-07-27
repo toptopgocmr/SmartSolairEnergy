@@ -35,6 +35,11 @@ class DevisController extends Controller
 
     public function create(Dossier $dossier)
     {
+        if ($dossier->statut === 'brouillon') {
+            return redirect()->route('admin.dossiers.show', $dossier)
+                ->withErrors(['devis' => "Impossible de créer un devis : la fiche terrain n'a pas encore été soumise."]);
+        }
+
         $dossier->load('client', 'chargeItems');
         $tauxTvaDefaut = config('services.ssea.taux_tva', 18);
 
@@ -43,6 +48,11 @@ class DevisController extends Controller
 
     public function store(Request $request, Dossier $dossier)
     {
+        if ($dossier->statut === 'brouillon') {
+            return redirect()->route('admin.dossiers.show', $dossier)
+                ->withErrors(['devis' => "Impossible de créer un devis : la fiche terrain n'a pas encore été soumise."]);
+        }
+
         $data = $request->validate([
             'date_devis' => ['required', 'date'],
             'validite_jours' => ['required', 'integer', 'min:1'],

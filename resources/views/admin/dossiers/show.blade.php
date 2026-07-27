@@ -9,8 +9,17 @@
             <p class="muted">Client : {{ $dossier->client->nom ?? '—' }} · Agent : {{ $dossier->agent->name ?? '—' }} · <span class="badge">{{ $dossier->statut }}</span></p>
         </div>
         <div>
-            <a href="{{ route('admin.devis.create', $dossier) }}" class="btn">+ Créer un devis</a>
-            <a href="{{ route('admin.factures.create', $dossier) }}" class="btn orange">+ Créer une facture</a>
+            @if ($dossier->statut !== 'brouillon')
+                <a href="{{ route('admin.devis.create', $dossier) }}" class="btn">+ Créer un devis</a>
+            @else
+                <span class="muted" title="La fiche terrain doit d'abord être soumise.">Devis indisponible (fiche non soumise)</span>
+            @endif
+
+            @if ($dossier->devis->contains('statut', 'accepte'))
+                <a href="{{ route('admin.factures.create', $dossier) }}" class="btn orange">+ Créer une facture</a>
+            @else
+                <span class="muted" title="Un devis doit d'abord être accepté par le client.">Facture indisponible (devis non validé)</span>
+            @endif
         </div>
     </div>
 

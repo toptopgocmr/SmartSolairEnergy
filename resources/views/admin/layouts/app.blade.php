@@ -33,17 +33,17 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            height: 52px;
+            height: 64px;
         }
         .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #fff; font-size: 15px; }
-        .brand img { width: 26px; height: 26px; object-fit: contain; border-radius: 4px; background: #fff; padding: 2px; }
+        .brand img { object-fit: contain; border-radius: 6px; background: #fff; padding: 3px; }
         .brand .smart { color: #fff; }
         .brand .solar { color: var(--orange); }
         nav.main { display: flex; align-items: center; height: 100%; }
         nav.main a {
             margin-right: 4px;
             padding: 0 14px;
-            height: 52px;
+            height: 64px;
             display: flex;
             align-items: center;
             text-decoration: none;
@@ -140,7 +140,7 @@
 <body>
     <div class="topbar">
         <div class="brand">
-            <img src="{{ asset('images/logo.jpeg') }}" alt="Smart Solar Energy" style="width:34px; height:34px;">
+            <img src="{{ asset('images/logo.jpeg') }}" alt="Smart Solar Energy" style="width:46px; height:46px; border-radius:6px;">
         </div>
         @auth
         <nav class="main">

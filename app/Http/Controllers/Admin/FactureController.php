@@ -36,10 +36,14 @@ class FactureController extends Controller
 
     public function create(Dossier $dossier)
     {
-        $dossier->load('client');
-        $tauxTvaDefaut = config('services.ssea.taux_tva', 18);
+        $devisAccepte = $dossier->devis()->where('statut', 'accepte')->latest('date_devis')->first();
 
-        return view('admin.factures.create', ['dossier' => $dossier, 'devis' => null, 'tauxTvaDefaut' => $tauxTvaDefaut]);
+        if (! $devisAccepte) {
+            return redirect()->route('admin.dossiers.show', $dossier)
+                ->withErrors(['facture' => "Impossible de créer une facture : aucun devis validé (accepté) pour ce dossier."]);
+        }
+
+        return redirect()->route('admin.factures.from-devis', $devisAccepte);
     }
 
     public function createFromDevis(Devis $devis)
@@ -57,7 +61,7 @@ class FactureController extends Controller
     {
         $data = $request->validate([
             'dossier_id' => ['required', 'exists:dossiers,id'],
-            'devis_id' => ['nullable', 'exists:devis,id'],
+            'devis_id' => ['required', 'exists:devis,id'],
             'date_facture' => ['required', 'date'],
             'date_echeance' => ['nullable', 'date'],
             'taux_tva' => ['required', 'numeric', 'min:0'],
@@ -70,11 +74,17 @@ class FactureController extends Controller
         ]);
 
         $dossier = Dossier::findOrFail($data['dossier_id']);
+        $devisOrigine = Devis::findOrFail($data['devis_id']);
+
+        if ($devisOrigine->dossier_id !== $dossier->id || $devisOrigine->statut !== 'accepte') {
+            return redirect()->route('admin.dossiers.show', $dossier)
+                ->withErrors(['facture' => "Impossible de créer une facture : le devis sélectionné n'est pas validé (accepté) pour ce dossier."]);
+        }
 
         $facture = DB::transaction(function () use ($data, $dossier, $request) {
             $facture = Facture::create([
                 'numero_facture' => NumeroGeneratorService::facture(),
-                'devis_id' => $data['devis_id'] ?? null,
+                'devis_id' => $data['devis_id'],
                 'dossier_id' => $dossier->id,
                 'client_id' => $dossier->client_id,
                 'created_by' => $request->user()->id,
