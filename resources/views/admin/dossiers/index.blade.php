@@ -3,8 +3,13 @@
 @section('title', 'Fiches terrain')
 
 @section('content')
-    <h1>Fiches d'expertise technique</h1>
-    <p class="muted">Fiches remontées par les agents terrain.</p>
+    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+        <div>
+            <h1>Fiches d'expertise technique</h1>
+            <p class="muted">Fiches remontées par les agents terrain.</p>
+        </div>
+        <a href="{{ route('admin.dossiers.create') }}" class="btn">+ Nouvelle fiche</a>
+    </div>
 
     <div class="card">
         <form method="GET" class="grid cols-3" style="margin-bottom:16px;">

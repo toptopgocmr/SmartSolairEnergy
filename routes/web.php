@@ -25,6 +25,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
         Route::get('/dossiers', [AdminDossierController::class, 'index'])->name('dossiers.index');
+        Route::get('/dossiers/creer', [AdminDossierController::class, 'create'])->name('dossiers.create');
+        Route::post('/dossiers', [AdminDossierController::class, 'store'])->name('dossiers.store');
         Route::get('/dossiers/{dossier}', [AdminDossierController::class, 'show'])->name('dossiers.show');
 
         Route::get('/devis', [DevisController::class, 'index'])->name('devis.index');
